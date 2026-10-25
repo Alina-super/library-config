@@ -1,4 +1,4 @@
 borrowing:
-  max-books: 5
+  max-books: 10
   loan-days: 30
   max-prolongations: 2
