@@ -1,0 +1,3 @@
+notification:
+  days-before-reminder: 3
+  channel: email
