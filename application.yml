@@ -1,3 +1,23 @@
 library:
   name: Biblioteka Publiczna
   currency: PLN
+
+# --- Zadanie 2: Service Discovery (wspólne dla wszystkich mikrousług) ---
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    registry-fetch-interval-seconds: 5        # klient odświeża listę usług co 5 s
+    healthcheck:
+      enabled: true                           # status w Eurece z /actuator/health
+  instance:
+    hostname: localhost
+    instance-id: ${spring.application.name}:${random.value}
+    lease-renewal-interval-in-seconds: 5      # heartbeat co 5 s
+    lease-expiration-duration-in-seconds: 15  # brak heartbeat przez 15 s -> instancja martwa
+
+spring:
+  cloud:
+    loadbalancer:
+      cache:
+        ttl: 5s                               # load balancer szybciej widzi zmiany
