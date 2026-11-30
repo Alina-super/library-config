@@ -21,3 +21,5 @@ spring:
     loadbalancer:
       cache:
         ttl: 5s                               # load balancer szybciej widzi zmiany
+        caffeine:                             # Zadanie 3: cache listy instancji w Caffeine
+          spec: initialCapacity=100,expireAfterWrite=5s
