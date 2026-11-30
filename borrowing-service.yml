@@ -40,8 +40,14 @@ resilience4j:
           - org.springframework.web.client.HttpClientErrorException
           - feign.FeignException$NotFound
     instances:
-      fineRestClient:                 # RestClient -> fine-service
+      fineRestClient:                 # RestClient -> fine-service (z Retry)
         base-config: default
+        sliding-window-size: 20       # większe okno – pojedyncze losowe błędy nie otwierają wyłącznika
+        minimum-number-of-calls: 10
+      fineRestClientNoRetry:          # RestClient -> fine-service (bez Retry, do porównania)
+        base-config: default
+        sliding-window-size: 20
+        minimum-number-of-calls: 10
       catalogStatus:                  # CircuitBreakerFactory -> catalog-service
         base-config: default
       FineClientcalculateintlong:     # Feign -> fine-service
