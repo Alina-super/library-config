@@ -7,47 +7,47 @@ spring:
   cloud:
     circuitbreaker:
       resilience4j:
-        disable-time-limiter: true   # czas ograniczają timeouty Feign/RestClient; wywołanie w tym samym wątku
+        disable-time-limiter: true   # czas ograniczaja timeouty Feign/RestClient; wywolanie w tym samym watku
     openfeign:
       # --- Zadanie 3: parametry komunikacji OpenFeign ---
       client:
         config:
           default:
-            connect-timeout: 2000   # ms – czas na nawiązanie połączenia
-            read-timeout: 3000      # ms – maks. czas oczekiwania na odpowiedź
+            connect-timeout: 2000   # ms – czas na nawiazanie polaczenia
+            read-timeout: 3000      # ms – maks. czas oczekiwania na odpowiedz
             logger-level: basic
-      # --- Zadanie 4: każde wywołanie Feign objęte Circuit Breakerem ---
+      # --- Zadanie 4: kazde wywolanie Feign objete Circuit Breakerem ---
       circuitbreaker:
         enabled: true
         alphanumeric-ids:
-          enabled: true             # nazwy wyłączników np. FineClientcalculateintlong
+          enabled: true             # nazwy wylacznikow np. FineClientcalculateintlong
 
 logging:
   level:
     pl.library.borrowingservice: DEBUG   # logi Feign (metoda, URL, status, czas)
 
-# --- Zadanie 4: odporność na awarie (Resilience4j) ---
+# --- Zadanie 4: odpornosc na awarie (Resilience4j) ---
 resilience4j:
   circuitbreaker:
     configs:
       default:
         sliding-window-type: COUNT_BASED
-        sliding-window-size: 10                      # ocena na podstawie 10 ostatnich wywołań
-        minimum-number-of-calls: 5                   # min. 5 wywołań, zanim policzymy % błędów
-        failure-rate-threshold: 50                   # >= 50% błędów -> stan OPEN
-        wait-duration-in-open-state: 10s             # tyle czasu wyłącznik pozostaje otwarty
-        permitted-number-of-calls-in-half-open-state: 3   # wywołania testowe w stanie HALF_OPEN
+        sliding-window-size: 10                      # ocena na podstawie 10 ostatnich wywolan
+        minimum-number-of-calls: 5                   # min. 5 wywolan, zanim policzymy % bledow
+        failure-rate-threshold: 50                   # >= 50% bledow -> stan OPEN
+        wait-duration-in-open-state: 10s             # tyle czasu wylacznik pozostaje otwarty
+        permitted-number-of-calls-in-half-open-state: 3   # wywolania testowe w stanie HALF_OPEN
         automatic-transition-from-open-to-half-open-enabled: true
         register-health-indicator: true
-        ignore-exceptions:                           # błędy klienta (404) to nie awaria usługi
+        ignore-exceptions:                           # bledy klienta (404) to nie awaria uslugi
           - org.springframework.web.client.HttpClientErrorException
           - feign.FeignException$NotFound
     instances:
       fineRestClient:                 # RestClient -> fine-service (z Retry)
         base-config: default
-        sliding-window-size: 20       # większe okno – pojedyncze losowe błędy nie otwierają wyłącznika
+        sliding-window-size: 20       # wieksze okno – pojedyncze losowe bledy nie otwieraja wylacznika
         minimum-number-of-calls: 10
-      fineRestClientNoRetry:          # RestClient -> fine-service (bez Retry, do porównania)
+      fineRestClientNoRetry:          # RestClient -> fine-service (bez Retry, do porownania)
         base-config: default
         sliding-window-size: 20
         minimum-number-of-calls: 10
@@ -64,12 +64,12 @@ resilience4j:
   retry:
     instances:
       fineRetry:
-        max-attempts: 3                              # 1 wywołanie + 2 ponowienia
+        max-attempts: 3                              # 1 wywolanie + 2 ponowienia
         wait-duration: 500ms
         enable-exponential-backoff: true             # Exponential Backoff: 500 ms, 1000 ms
         exponential-backoff-multiplier: 2
-        retry-exceptions:                            # ponawiamy tylko błędy przejściowe
-          - org.springframework.web.client.ResourceAccessException      # timeout / brak połączenia
+        retry-exceptions:                            # ponawiamy tylko bledy przejsciowe
+          - org.springframework.web.client.ResourceAccessException      # timeout / brak polaczenia
           - org.springframework.web.client.HttpServerErrorException     # 5xx, np. 503
-        ignore-exceptions:                           # gdy wyłącznik otwarty – nie ponawiamy
+        ignore-exceptions:                           # gdy wylacznik otwarty – nie ponawiamy
           - io.github.resilience4j.circuitbreaker.CallNotPermittedException

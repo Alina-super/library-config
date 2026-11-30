@@ -2,12 +2,12 @@ library:
   name: Biblioteka Publiczna
   currency: PLN
 
-# --- Zadanie 2: Service Discovery (wspólne dla wszystkich mikrousług) ---
+# --- Zadanie 2: Service Discovery (wspolne dla wszystkich mikrouslug) ---
 eureka:
   client:
     service-url:
       defaultZone: http://localhost:8761/eureka/
-    registry-fetch-interval-seconds: 5        # klient odświeża listę usług co 5 s
+    registry-fetch-interval-seconds: 5        # klient odswieza liste uslug co 5 s
     healthcheck:
       enabled: true                           # status w Eurece z /actuator/health
   instance:
