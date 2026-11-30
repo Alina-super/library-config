@@ -3,16 +3,68 @@ borrowing:
   loan-days: 30
   max-prolongations: 2
 
-# --- Zadanie 3: parametry komunikacji OpenFeign ---
 spring:
   cloud:
     openfeign:
+      # --- Zadanie 3: parametry komunikacji OpenFeign ---
       client:
         config:
           default:
             connect-timeout: 2000   # ms – czas na nawiązanie połączenia
             read-timeout: 3000      # ms – maks. czas oczekiwania na odpowiedź
             logger-level: basic
+      # --- Zadanie 4: każde wywołanie Feign objęte Circuit Breakerem ---
+      circuitbreaker:
+        enabled: true
+        alphanumeric-ids:
+          enabled: true             # nazwy wyłączników np. FineClientcalculateintlong
+
 logging:
   level:
     pl.library.borrowingservice: DEBUG   # logi Feign (metoda, URL, status, czas)
+
+# --- Zadanie 4: odporność na awarie (Resilience4j) ---
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10                      # ocena na podstawie 10 ostatnich wywołań
+        minimum-number-of-calls: 5                   # min. 5 wywołań, zanim policzymy % błędów
+        failure-rate-threshold: 50                   # >= 50% błędów -> stan OPEN
+        wait-duration-in-open-state: 10s             # tyle czasu wyłącznik pozostaje otwarty
+        permitted-number-of-calls-in-half-open-state: 3   # wywołania testowe w stanie HALF_OPEN
+        automatic-transition-from-open-to-half-open-enabled: true
+        register-health-indicator: true
+        ignore-exceptions:                           # błędy klienta (404) to nie awaria usługi
+          - org.springframework.web.client.HttpClientErrorException
+          - feign.FeignException$NotFound
+    instances:
+      fineRestClient:                 # RestClient -> fine-service
+        base-config: default
+      catalogStatus:                  # CircuitBreakerFactory -> catalog-service
+        base-config: default
+      FineClientcalculateintlong:     # Feign -> fine-service
+        base-config: default
+      UserClientgetUserlong:          # Feign -> user-service
+        base-config: default
+      CatalogClientreturnBooklong:    # Feign -> catalog-service
+        base-config: default
+      CatalogClientgetBooklong:
+        base-config: default
+  retry:
+    instances:
+      fineRetry:
+        max-attempts: 3                              # 1 wywołanie + 2 ponowienia
+        wait-duration: 500ms
+        enable-exponential-backoff: true             # Exponential Backoff: 500 ms, 1000 ms
+        exponential-backoff-multiplier: 2
+        retry-exceptions:                            # ponawiamy tylko błędy przejściowe
+          - org.springframework.web.client.ResourceAccessException      # timeout / brak połączenia
+          - org.springframework.web.client.HttpServerErrorException     # 5xx, np. 503
+        ignore-exceptions:                           # gdy wyłącznik otwarty – nie ponawiamy
+          - io.github.resilience4j.circuitbreaker.CallNotPermittedException
+  timelimiter:
+    configs:
+      default:
+        timeout-duration: 4s                         # limit czasu dla wywołań w Circuit Breakerze
