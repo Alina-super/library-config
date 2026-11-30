@@ -5,6 +5,9 @@ borrowing:
 
 spring:
   cloud:
+    circuitbreaker:
+      resilience4j:
+        disable-time-limiter: true   # czas ograniczają timeouty Feign/RestClient; wywołanie w tym samym wątku
     openfeign:
       # --- Zadanie 3: parametry komunikacji OpenFeign ---
       client:
@@ -70,7 +73,3 @@ resilience4j:
           - org.springframework.web.client.HttpServerErrorException     # 5xx, np. 503
         ignore-exceptions:                           # gdy wyłącznik otwarty – nie ponawiamy
           - io.github.resilience4j.circuitbreaker.CallNotPermittedException
-  timelimiter:
-    configs:
-      default:
-        timeout-duration: 4s                         # limit czasu dla wywołań w Circuit Breakerze
