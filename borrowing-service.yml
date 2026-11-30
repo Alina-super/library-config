@@ -2,3 +2,17 @@ borrowing:
   max-books: 5
   loan-days: 30
   max-prolongations: 2
+
+# --- Zadanie 3: parametry komunikacji OpenFeign ---
+spring:
+  cloud:
+    openfeign:
+      client:
+        config:
+          default:
+            connect-timeout: 2000   # ms – czas na nawiązanie połączenia
+            read-timeout: 3000      # ms – maks. czas oczekiwania na odpowiedź
+            logger-level: basic
+logging:
+  level:
+    pl.library.borrowingservice: DEBUG   # logi Feign (metoda, URL, status, czas)
