@@ -23,3 +23,24 @@ spring:
         ttl: 5s                               # load balancer szybciej widzi zmiany
         caffeine:                             # Zadanie 3: cache listy instancji w Caffeine
           spec: initialCapacity=100,expireAfterWrite=5s
+
+# --- Zadanie 5: Distributed Tracing (Micrometer Tracing + OpenTelemetry -> Jaeger) ---
+management:
+  tracing:
+    sampling:
+      probability: 1.0                        # 1.0 = rejestrujemy 100% zadan (testy: 0.5, 0.1)
+    propagation:
+      type: w3c                               # naglowki traceparent / tracestate (W3C Trace Context)
+  opentelemetry:
+    tracing:
+      export:
+        otlp:
+          endpoint: http://localhost:4318/v1/traces   # Jaeger (Docker), OTLP przez HTTP
+  endpoints:
+    web:
+      exposure:
+        include: refresh,health,env,metrics,circuitbreakers,circuitbreakerevents,retries,retryevents
+
+logging:
+  pattern:
+    correlation: "[${spring.application.name:},%X{traceId:-},%X{spanId:-}] "   # traceId/spanId w kazdej linii logu (MDC)
